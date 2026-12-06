@@ -492,7 +492,11 @@ let propagate_invalidity t =
     then
       if Node.should_be_invalidated node
       then invalidate_node node
-      else (
+      else if Node.is_necessary node
+      then (
+        (* [node] may have become unnecessary after it was pushed: invalidating a node
+           popped before it removes that node's children.  If [node] becomes necessary
+           again, [add_parent_without_adjusting_heights] pushes it again. *)
         (* [Node.needs_to_be_computed node] is true because
            - node is necessary. This is because children can only point to necessary
              parents
